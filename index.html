@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taylor Swift Song Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Taylor Swift Song Test</h1>
+    <div class="subtitle">How well do you know her songs?</div>
+
+    <div id="setup-screen" class="screen active">
+        <div id="setup-fields-container">
+
+            <div class="entry-card">
+                <div class="form-group">
+                    <input type="text" id="player-name" placeholder="Name" aria-label="Name" maxlength="15" autocomplete="off">
+                </div>
+
+                <button class="primary-btn" onclick="startGame()">Start Game</button>
+                <button type="button" id="customize-btn" class="secondary-btn" onclick="toggleCustomize()">Customize</button>
+            </div>
+
+            <div id="custom-panel" class="custom-panel hidden">
+                <div class="form-group difficulty-group">
+                    <label>Difficulty</label>
+                    <div class="difficulty-picker" role="radiogroup" aria-label="Difficulty">
+                        <button type="button" class="diff-btn" data-diff="easy" onclick="selectDifficulty('easy')">
+                            <span class="diff-name">Easy</span>
+                            <span class="diff-sec">10s</span>
+                        </button>
+                        <button type="button" class="diff-btn active" data-diff="normal" onclick="selectDifficulty('normal')">
+                            <span class="diff-name">Normal</span>
+                            <span class="diff-sec">3s</span>
+                        </button>
+                        <button type="button" class="diff-btn" data-diff="hard" onclick="selectDifficulty('hard')">
+                            <span class="diff-name">Hard</span>
+                            <span class="diff-sec">1s</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="album-label-row">
+                        <label>Albums</label>
+                        <div class="album-actions">
+                            <button type="button" class="text-btn" onclick="setAllAlbums(true)">All</button>
+                            <span>/</span>
+                            <button type="button" class="text-btn" onclick="setAllAlbums(false)">None</button>
+                        </div>
+                    </div>
+                    <div id="album-checkboxes" class="album-grid"></div>
+                </div>
+
+                <div class="form-group">
+                    <label id="question-label" for="num-questions">Number of questions:</label>
+                    <input type="number" id="num-questions" min="1" value="10">
+                </div>
+            </div>
+
+        </div>
+
+        <div id="setup-leaderboard-view" class="hidden">
+            <div class="leaderboard-title">&#127942; Top 10 Leaderboard</div>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Score</th>
+                        <th>Mode</th>
+                        <th>Time</th>
+                        <th>Replays</th>
+                    </tr>
+                </thead>
+                <tbody id="setup-leaderboard-rows"></tbody>
+            </table>
+        </div>
+
+        <div class="view-rankings-wrapper">
+            <a href="#" id="view-board-link" onclick="toggleSetupLeaderboard(event)">View Global Rankings</a>
+        </div>
+
+        <div class="rules-card">
+            <h3>Game Rules</h3>
+            <ul>
+                <li>&#8226; Not case sensitive</li>
+                <li>&#8226; Spaces and symbols are ignored</li>
+                <li>&#8226; "and" and "&amp;" are interchangeable</li>
+                <li>&#8226; Parentheses ( ) and brackets [ ] are ignored</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="last-result" class="last-result-banner"></div>
+
+        <div class="game-header">
+            <div class="metadata-tag" id="question-tracker">Song 1 of X</div>
+            <div class="header-right-tags">
+                <span class="diff-tag" id="game-diff-tag">Normal · 3s</span>
+                <div class="timer-tag" id="game-timer">00:00</div>
+            </div>
+        </div>
+
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+
+        <div class="audio-card" id="audio-card">
+            <button type="button" id="play-circle-btn" class="play-circle-btn" onclick="handleAudioCardPlay()" aria-label="Play audio clip">
+                <span id="play-circle-icon" class="play-icon">&#9654;</span>
+            </button>
+
+            <div class="waveform-bars" id="waveform-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="clip-progress-track">
+                <div id="clip-progress-fill" class="clip-progress-fill"></div>
+            </div>
+
+            <div id="audio-status" class="audio-status">Ready to play clip</div>
+        </div>
+
+        <button type="button" id="replay-btn" onclick="replayClip()">Replay Clip (3 Left)</button>
+
+        <div class="form-group">
+            <input type="text" id="answer-input" placeholder="What song is this?" autocomplete="off">
+        </div>
+        <button id="action-btn" class="primary-btn" onclick="submitAnswer()">Submit Guess</button>
+        <div class="quit-wrapper">
+            <button type="button" class="quit-btn" onclick="restartGame()">Quit</button>
+        </div>
+    </div>
+
+    <div id="results-screen" class="screen">
+        <div id="result-card" class="result-card">
+            <div class="result-card-top">
+                <span id="result-player-name" class="result-player-name"></span>
+                <span id="result-tier-stamp" class="result-tier-stamp"></span>
+            </div>
+
+            <div id="score-display" class="score-display">0%</div>
+            <p id="time-spent-display" class="time-meta-text"></p>
+
+            <div id="era-dots" class="era-dots" aria-label="Question results by era"></div>
+            <div id="result-badges" class="result-badges"></div>
+        </div>
+
+        <button id="restart-btn" class="primary-btn" onclick="restartGame()">Play Again</button>
+
+        <div class="results-drawer-tabs">
+            <button type="button" id="toggle-missed-btn" class="drawer-tab hidden" onclick="toggleResultsDrawer('missed')"></button>
+            <button type="button" id="toggle-board-btn" class="drawer-tab" onclick="toggleResultsDrawer('leaderboard')">&#127942; Leaderboard</button>
+        </div>
+
+        <div id="incorrect-summary" class="incorrect-list hidden"></div>
+
+        <div id="leaderboard-panel" class="hidden">
+            <div class="leaderboard-title">&#127942; Top 10 Leaderboard</div>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Score</th>
+                        <th>Mode</th>
+                        <th>Time</th>
+                        <th>Replays</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-rows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="vault-footer">
+        Crafted with &#129782; by <a href="https://github.com/kisashen" target="_blank">Kisa</a>
+    </div>
+</div>
+
+<script src="audio_database.js"></script>
+<script src="game.js"></script>
+<script>
+    if (typeof initGameSetup === 'function') {
+        initGameSetup();
+    }
+</script>
+</body>
+</html>
