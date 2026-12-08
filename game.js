@@ -766,8 +766,8 @@ function computeResultBadges(
 
     if (totalReplaysUsed === 0 && correctCount > 0) {
         badges.push({
-            html: `&#x2728; First Listen`,
-            title: `Zero replays used!`,
+            html: `&#x2728; No Replays`,
+            title: `Zero replays used`,
             accent: true
         });
     }
