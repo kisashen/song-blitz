@@ -695,7 +695,7 @@ function computeResultBadges(
         });
     } else if (isSingleEraSelected) {
         const album = selectedAlbums[0];
-        const color = ALBUM_COLORS[album] || "#8c6266";
+        const color = ALBUM_COLORS[album] || "#DCA1A1";
         if (qualifiesEraUpgrade && ERA_UPGRADE_BADGES[album]) {
             const upgrade = ERA_UPGRADE_BADGES[album];
             badges.push({
@@ -728,7 +728,7 @@ function computeResultBadges(
     } else if (eraAnalysis.bestEra) {
         const best = eraAnalysis.bestEra;
         const emoji = ALBUM_EMOJIS[best.album] || "&#x1F3B5;";
-        const color = ALBUM_COLORS[best.album] || "#8c6266";
+        const color = ALBUM_COLORS[best.album] || "#DCA1A1";
         const eraPct = Math.round((best.correct / best.total) * 100);
         badges.push({
             html: `${emoji} Best Era: ${escapeHtml(best.album)}`,
@@ -744,7 +744,7 @@ function computeResultBadges(
             title: `${Math.round(accuracy * 100)}% on Hard (1s clips)!`,
             accent: true
         });
-    } else if (total >= fullCatalogSize && fullCatalogSize >= 24) {
+    } else if (total >= fullCatalogSize) {
         badges.push({
             html: `&#x1F451; Eras Marathon`,
             title: `Completed all ${total} songs!`,
@@ -754,6 +754,12 @@ function computeResultBadges(
         badges.push({
             html: `&#x1F308; All 12 Eras`,
             title: `Scored in every Taylor Swift era!`,
+            accent: true
+        });
+    } else if (total >= 50) {
+        badges.push({
+            html: `&#x1F3DB;&#xFE0F; ${total}-Song Run`,
+            title: `Completed a ${total}-song endurance run`,
             accent: true
         });
     }
@@ -947,7 +953,7 @@ function showResults() {
         if (totalQuestions <= 20) {
             dotsEl.className = "era-dots";
             dotsEl.innerHTML = gameQuestions.map(q => {
-                const color = ALBUM_COLORS[q.album] || "#8c6266";
+                const color = ALBUM_COLORS[q.album] || "#DCA1A1";
                 const statusClass = q.correct ? "correct" : "missed";
                 const icon = q.correct ? "\u2713" : "\u2715";
                 const tip = escapeHtml(`${icon} ${q.title} · ${q.album}`);
@@ -956,7 +962,7 @@ function showResults() {
         } else if (eraAnalysis.chronologicalList.length <= 3) {
             dotsEl.className = "era-spectrum-horizontal";
             dotsEl.innerHTML = eraAnalysis.chronologicalList.map(era => {
-                const color = ALBUM_COLORS[era.album] || "#8c6266";
+                const color = ALBUM_COLORS[era.album] || "#DCA1A1";
                 const emoji = ALBUM_EMOJIS[era.album] || "&#x1F3B5;";
                 const pct = Math.round((era.correct / era.total) * 100);
                 const tip = escapeHtml(`${era.album} · ${era.correct}/${era.total} (${pct}%)`);
@@ -972,7 +978,7 @@ function showResults() {
         } else {
             dotsEl.className = "era-spectrum";
             dotsEl.innerHTML = eraAnalysis.chronologicalList.map(era => {
-                const color = ALBUM_COLORS[era.album] || "#8c6266";
+                const color = ALBUM_COLORS[era.album] || "#DCA1A1";
                 const emoji = ALBUM_EMOJIS[era.album] || "&#x1F3B5;";
                 const pct = Math.round((era.correct / era.total) * 100);
                 const tip = escapeHtml(`${era.album} · ${era.correct}/${era.total} (${pct}%)`);
@@ -990,13 +996,13 @@ function showResults() {
 
     const resultCard = document.getElementById("result-card");
     if (resultCard) {
-        let accent = "#8c6266";
+        let accent = "#DCA1A1";
         if (eraAnalysis.isAllEraSweep) {
             accent = ALL_ERAS_GRADIENT;
         } else if (eraAnalysis.bestEra) {
-            accent = ALBUM_COLORS[eraAnalysis.bestEra.album] || "#8c6266";
+            accent = ALBUM_COLORS[eraAnalysis.bestEra.album] || "#DCA1A1";
         } else if (selectedGameAlbums.length === 1) {
-            accent = ALBUM_COLORS[selectedGameAlbums[0]] || "#8c6266";
+            accent = ALBUM_COLORS[selectedGameAlbums[0]] || "#DCA1A1";
         }
         resultCard.style.setProperty("--era-accent", accent);
     }
@@ -1035,7 +1041,7 @@ function showResults() {
         summaryDiv.innerHTML = wrongSongs.map((item, idx) => {
             const searchQuery = encodeURIComponent("Taylor Swift " + item.title);
             const listenUrl = "https://www.youtube.com/results?search_query=" + searchQuery;
-            const color = ALBUM_COLORS[item.album] || "#8c6266";
+            const color = ALBUM_COLORS[item.album] || "#DCA1A1";
             return `
                 <div class="incorrect-item">
                     <div class="incorrect-item-header">
